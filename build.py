@@ -45,6 +45,9 @@ MINIMO_RESPECTO_ANTERIOR = 0.5
 # Formas de mostrar «¿Quiénes somos?»; la primera es la que se usa si la variable no está o está mal escrita.
 MODOS_QUIENES = ("modal", "pagina")
 PAGINA_QUIENES = "quienes-somos.html"
+# Lo que tarda el banner en dar una vuelta: más textos, más lento, para que se alcance a leer.
+BANNER_SEGUNDOS_BASE = 10
+BANNER_SEGUNDOS_POR_LETRA = 0.25
 
 
 def normalizar(texto):
@@ -143,6 +146,21 @@ SELLOS = (
     '<li title="Congelado individual rápido"><span class="copo" aria-hidden="true">❄️</span>IQF</li>'
     "</ul>"
 )
+
+
+def banner_html(config):
+    """Franja arriba del encabezado con los textos cortos de config["banner"] corriendo solos; vacío si no hay textos."""
+    textos = [t.strip() for t in config.get("banner", []) if t and t.strip()]
+    if not textos:
+        return ""
+    grupo = "".join(f'<span class="banner-item">{html.escape(t)}</span>' for t in textos)
+    # El grupo va dos veces: al terminar el primero el segundo está justo donde empezó y el loop no se corta.
+    duracion = BANNER_SEGUNDOS_BASE + BANNER_SEGUNDOS_POR_LETRA * sum(len(t) for t in textos)
+    return (
+        f'<div class="banner" role="region" aria-label="Avisos" style="--duracion:{duracion:.0f}s">'
+        f'<div class="banner-pista"><div class="banner-grupo">{grupo}</div>'
+        f'<div class="banner-grupo" aria-hidden="true">{grupo}</div></div></div>'
+    )
 
 
 def modo_quienes(config):
@@ -332,6 +350,7 @@ def main():
         "{{ESTILOS_BASE}}": (RAIZ / "plantilla" / "base.css").read_text(encoding="utf-8"),
         "{{NOMBRE}}": html.escape(config["nombre"]),
         "{{DESCRIPCION}}": html.escape(config.get("descripcion") or config.get("eslogan", "")),
+        "{{BANNER}}": banner_html(config),
         "{{SELLOS}}": SELLOS,
         "{{ROBOTS}}": "" if config.get("indexar") else '<meta name="robots" content="noindex, nofollow">',
     }
