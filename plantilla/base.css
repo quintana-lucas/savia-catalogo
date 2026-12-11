@@ -25,6 +25,22 @@
   img { max-width: 100%; display: block; }
   .envoltura { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 
+  /* Banner de avisos arriba del encabezado: los textos de config.json corren solos de derecha a izquierda */
+  .banner { background: var(--verde); color: #fff; overflow: hidden; font-size: .9rem; font-weight: 800; }
+  .banner-pista { display: flex; width: max-content; min-width: 200%; animation: banner var(--duracion, 20s) linear infinite; }
+  /* Cada grupo ocupa al menos todo el ancho, así con un solo texto corto no quedan huecos al repetirse */
+  .banner-grupo { display: flex; flex: 1 0 50%; justify-content: space-around; }
+  .banner-item { padding: 8px 28px; white-space: nowrap; }
+  .banner-item::after { content: "•"; margin-left: 56px; color: var(--verde-claro); }
+  @keyframes banner { to { transform: translateX(-50%); } }
+  /* Sin animación para quien la desactivó en su sistema: se ve solo el primer grupo, quieto y centrado */
+  @media (prefers-reduced-motion: reduce) {
+    .banner-pista { animation: none; width: auto; min-width: 0; }
+    .banner-grupo { flex: 1 1 100%; flex-wrap: wrap; }
+    .banner-grupo[aria-hidden="true"] { display: none; }
+    .banner-item::after { display: none; }
+  }
+
   /* Encabezado: logo centrado sobre blanco (el logo está pensado para fondo claro) */
   header { background: var(--papel); border-bottom: 3px solid var(--verde-claro); padding: 20px 0; }
   header .envoltura { position: relative; display: flex; justify-content: center; align-items: center; }
