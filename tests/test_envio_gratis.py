@@ -29,6 +29,14 @@ class ConfigEnvioGratis(unittest.TestCase):
         self.assertEqual(build.envio_gratis(config), {"desde": 50000})
 
 
+class LugarEnElGlobo(unittest.TestCase):
+    def test_el_texto_va_abajo_de_todo_el_globo(self):
+        plantilla = (build.RAIZ / "plantilla" / "index.html").read_text(encoding="utf-8")
+        globo = plantilla.split('id="pedido"')[1].split("</div>\n\n<script", 1)[0]
+        self.assertGreater(globo.index('id="envio"'), globo.index('id="enviar"'))
+        self.assertNotIn('id="envio"', globo.split('id="resumen"')[1].split("</div>")[0])
+
+
 @unittest.skipUnless(shutil.which("node"), "hace falta node para probar el JS de la página")
 class MensajeEnPagina(unittest.TestCase):
     @classmethod
