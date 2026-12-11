@@ -163,6 +163,18 @@ def banner_html(config):
     )
 
 
+def envio_gratis(config):
+    """{"desde": monto} para el avance de envío gratis del pedido; None si está apagado o el monto no sirve."""
+    cfg = config.get("envio_gratis") or {}
+    if not cfg.get("mostrar"):
+        return None
+    desde = cfg.get("desde")
+    if isinstance(desde, bool) or not isinstance(desde, (int, float)) or desde <= 0:
+        print(f"::warning::envio_gratis.desde ({desde!r}) tiene que ser un número mayor que 0. No se muestra el avance.")
+        return None
+    return {"desde": desde}
+
+
 def modo_quienes(config):
     """'modal', 'pagina', o None si config.json no tiene el texto (entonces no aparece el botón)."""
     if not config.get("quienes_somos"):
@@ -368,6 +380,7 @@ def main():
                 "productos": productos,
                 "categorias": categorias,
                 "whatsapp": config["whatsapp"],
+                "envioGratis": envio_gratis(config),
                 "mensaje": config.get("mensaje_pedido", "Hola, quiero hacer este pedido:"),
             },
             ensure_ascii=False,

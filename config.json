@@ -17,6 +17,10 @@
   "banner": [
     "Envío gratis desde $50.000"
   ],
+  "envio_gratis": {
+    "mostrar": true,
+    "desde": 50000
+  },
   "indexar": true,
   "dominio": "savianutre.com.ar"
 }
