@@ -103,6 +103,8 @@
   .pedido.visible { display: flex; }
   .pedido .resumen { flex: 1; font-size: .95rem; }
   .pedido .resumen strong { display: block; font-size: 1.1rem; }
+  .pedido .envio { display: block; margin-top: 2px; font-size: .85rem; opacity: .85; }
+  .pedido .envio.logrado { color: #7ee2a0; opacity: 1; font-weight: 700; }
   .btn-wa { background: #25d366; color: #0b3d20; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
   .btn-wa:hover { background: #1fbe5b; }
   .btn-vaciar { background: transparent; color: #fff; opacity: .7; padding: 9px 10px; }
@@ -320,6 +322,17 @@
     }).join("");
   }
 
+  // Mensaje de envío gratis según el total del pedido; null si no hay umbral configurado.
+  // (Las marcas ENVIO_GRATIS las usa tests/test_envio_gratis.py para probar esta función sola.)
+  /* ENVIO_GRATIS_INICIO */
+  function envioGratis(total, desde) {
+    if (!desde) return null;
+    return total >= desde
+      ? { logrado: true, texto: "¡Tenés envío gratis!" }
+      : { logrado: false, texto: `Te faltan ${pesos(desde - total)} para el envío gratis` };
+  }
+  /* ENVIO_GRATIS_FIN */
+
   function actualizarPedido() {
     const items = Object.entries(carrito).filter(([, c]) => c > 0).map(([id, c]) => ({ p: porId[id], c }));
     const caja = document.getElementById("pedido");
@@ -330,6 +343,11 @@
     const parcial = conPrecio.length < items.length;
     document.getElementById("resumen").innerHTML =
       `<strong>${pesos(total)}</strong>${parcial ? "+ a consultar · " : ""}${unidades} ${unidades === 1 ? "producto" : "productos"}`;
+    const envio = envioGratis(total, DATOS.envioGratis && DATOS.envioGratis.desde);
+    if (envio) {
+      document.getElementById("resumen").insertAdjacentHTML("beforeend",
+        `<span class="envio${envio.logrado ? " logrado" : ""}">${envio.texto}</span>`);
+    }
 
     // Si un producto está en Ofertas y en su categoría, la marca evita que se confundan las dos líneas
     const lineas = items.map(x => `• ${x.c} × ${x.p.nombre}${x.p.presentacion ? " (" + x.p.presentacion + ")" : ""}` +
