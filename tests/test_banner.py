@@ -37,6 +37,14 @@ class BannerHtml(unittest.TestCase):
         self.assertGreater(seg(largo), seg(corto))
 
 
+class SeparadorDelBanner(unittest.TestCase):
+    def test_un_solo_texto_no_lleva_punto(self):
+        # El punto se dibuja con CSS: tiene que excluir al texto que está solo en su grupo.
+        css = (build.RAIZ / "plantilla" / "base.css").read_text(encoding="utf-8")
+        self.assertIn(".banner-item:not(:only-child)::after", css)
+        self.assertNotIn('.banner-item::after { content', css)
+
+
 class ConfigDelRepo(unittest.TestCase):
     def test_config_json_trae_el_texto_inicial(self):
         import json

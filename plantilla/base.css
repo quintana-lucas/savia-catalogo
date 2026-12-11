@@ -31,7 +31,8 @@
   /* Cada grupo ocupa al menos todo el ancho, así con un solo texto corto no quedan huecos al repetirse */
   .banner-grupo { display: flex; flex: 1 0 50%; justify-content: space-around; }
   .banner-item { padding: 8px 28px; white-space: nowrap; }
-  .banner-item::after { content: "•"; margin-left: 56px; color: var(--verde-claro); }
+  /* El punto separa un texto del siguiente; el del último separa la vuelta del loop. Con un solo texto no hay nada que separar. */
+  .banner-item:not(:only-child)::after { content: "•"; margin-left: 56px; color: var(--verde-claro); }
   @keyframes banner { to { transform: translateX(-50%); } }
   /* Sin animación para quien la desactivó en su sistema: se ve solo el primer grupo, quieto y centrado */
   @media (prefers-reduced-motion: reduce) {
