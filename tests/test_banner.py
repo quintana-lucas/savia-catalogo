@@ -15,9 +15,9 @@ class BannerHtml(unittest.TestCase):
         self.assertEqual(build.banner_html({"banner": ["", "   "]}), "")
 
     def test_un_texto(self):
-        salida = build.banner_html({"banner": ["Envío gratis desde $50.000"]})
+        salida = build.banner_html({"banner": ["Envío gratis en CABA a partir de $50.000"]})
         # Dos grupos: el segundo es la copia que cierra el loop y no se lee en voz alta.
-        self.assertEqual(salida.count("Envío gratis desde $50.000"), 2)
+        self.assertEqual(salida.count("Envío gratis en CABA a partir de $50.000"), 2)
         self.assertEqual(salida.count('aria-hidden="true"'), 1)
 
     def test_varios_textos_van_juntos_en_un_grupo(self):
@@ -49,7 +49,7 @@ class ConfigDelRepo(unittest.TestCase):
     def test_config_json_trae_el_texto_inicial(self):
         import json
         config = json.loads((build.RAIZ / "config.json").read_text(encoding="utf-8"))
-        self.assertEqual(config["banner"], ["Envío gratis desde $50.000"])
+        self.assertEqual(config["banner"], ["Envío gratis en CABA a partir de $50.000"])
 
 
 if __name__ == "__main__":

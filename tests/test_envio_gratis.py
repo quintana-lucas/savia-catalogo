@@ -56,6 +56,7 @@ class MensajeEnPagina(unittest.TestCase):
         r = self.evaluar(32500, 50000)
         self.assertFalse(r["logrado"])
         self.assertIn("$17.500", r["texto"])
+        self.assertIn("en CABA", r["texto"])
 
     def test_justo_en_el_umbral_ya_tiene_envio_gratis(self):
         self.assertTrue(self.evaluar(50000, 50000)["logrado"])
@@ -63,7 +64,7 @@ class MensajeEnPagina(unittest.TestCase):
     def test_arriba_del_umbral_tiene_envio_gratis(self):
         r = self.evaluar(73000, 50000)
         self.assertTrue(r["logrado"])
-        self.assertIn("envío gratis", r["texto"])
+        self.assertIn("envío gratis en CABA", r["texto"])
 
     def test_sin_umbral_no_muestra_nada(self):
         self.assertIsNone(self.evaluar(1000, "null"))
