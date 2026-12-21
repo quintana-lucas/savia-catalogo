@@ -334,8 +334,8 @@
   function envioGratis(total, desde) {
     if (!desde) return null;
     return total >= desde
-      ? { logrado: true, texto: "¡Tenés envío gratis!" }
-      : { logrado: false, texto: `Te faltan ${pesos(desde - total)} para el envío gratis` };
+      ? { logrado: true, texto: "¡Tenés envío gratis en CABA!" }
+      : { logrado: false, texto: `Te faltan ${pesos(desde - total)} para el envío gratis en CABA` };
   }
   /* ENVIO_GRATIS_FIN */
 
