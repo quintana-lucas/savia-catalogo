@@ -1,0 +1,26 @@
+name: Verificar imágenes publicadas
+
+on:
+  # Una vez por día (9:30 hora de Argentina; GitHub usa UTC = Argentina + 3 h).
+  schedule:
+    - cron: "30 12 * * *"
+  # Botón "Run workflow" en la pestaña Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Si alguna imagen del sitio publicado no se puede bajar, este paso falla y
+      # GitHub manda el mail de "run failed".
+      - name: Revisar las imágenes del sitio publicado
+        run: python verificar_imagenes.py
