@@ -84,22 +84,58 @@ def parsear_precio(valor):
         return None
 
 
-def revisar_fotos(productos):
-    """Si una foto no está en img/, avisa en el log y la deja vacía: la página muestra el emoji."""
-    disponibles = {f.name for f in (RAIZ / "img").iterdir()} if (RAIZ / "img").is_dir() else set()
+def revisar_fotos(productos, disponibles=None):
+    """Si una foto no está en img/, avisa en el log y la deja vacía: la página muestra el emoji.
+
+    Devuelve lo que encontró, para el resumen de la corrida: «faltan» (nombre, foto que no existe),
+    «mayusculas» (nombre, foto escrita, foto real) y «sin_foto» (nombres sin foto asignada).
+    """
+    if disponibles is None:
+        disponibles = {f.name for f in (RAIZ / "img").iterdir()} if (RAIZ / "img").is_dir() else set()
     por_minuscula = {nombre.lower(): nombre for nombre in disponibles}
+    informe = {"faltan": [], "mayusculas": [], "sin_foto": []}
     for p in productos:
         foto = p.get("foto", "")
-        if not foto or foto.startswith(("http://", "https://")) or foto in disponibles:
+        if not foto:
+            informe["sin_foto"].append(p["nombre"])
+            continue
+        if foto.startswith(("http://", "https://")) or foto in disponibles:
             continue
         real = por_minuscula.get(foto.lower())
         if real:
             # GitHub Pages distingue mayúsculas: "Acelga.JPG" no encuentra "acelga.jpg".
             print(f"::warning::Foto de «{p['nombre']}»: se usa «{real}» en vez de «{foto}».")
+            informe["mayusculas"].append((p["nombre"], foto, real))
             p["foto"] = real
         else:
             print(f"::warning::Falta la foto «{foto}» de «{p['nombre']}» en img/. Se muestra el emoji hasta que la subas.")
+            informe["faltan"].append((p["nombre"], foto))
             p["foto"] = ""
+    return informe
+
+
+def resumen_fotos(informe):
+    """Texto Markdown para el resumen de la corrida en GitHub Actions; vacío si todo está bien."""
+    partes = []
+    if informe["faltan"]:
+        filas = "\n".join(f"- **{n}**: no está `{f}` en `img/`" for n, f in informe["faltan"])
+        partes.append(f"### Fotos que faltan (se muestra el emoji)\n{filas}")
+    if informe["mayusculas"]:
+        filas = "\n".join(f"- **{n}**: la planilla dice `{f}` pero el archivo es `{r}`" for n, f, r in informe["mayusculas"])
+        partes.append(f"### Fotos con mayúsculas distintas (se corrigió sola)\n{filas}")
+    if informe["sin_foto"]:
+        filas = "\n".join(f"- {n}" for n in informe["sin_foto"])
+        partes.append(f"### Productos sin foto asignada (se muestra el emoji)\n{filas}")
+    return "\n\n".join(partes)
+
+
+def escribir_resumen_fotos(informe):
+    """Agrega el informe al resumen de la corrida (GITHUB_STEP_SUMMARY), si existe esa variable."""
+    ruta = os.environ.get("GITHUB_STEP_SUMMARY")
+    texto = resumen_fotos(informe)
+    if ruta and texto:
+        with open(ruta, "a", encoding="utf-8") as f:
+            f.write(f"## Fotos del catálogo\n\n{texto}\n")
 
 
 def ordenar_categorias(productos):
@@ -333,7 +369,7 @@ def activa(variable):
 def main():
     config = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
     productos = limpiar_filas(leer_csv())
-    revisar_fotos(productos)
+    escribir_resumen_fotos(revisar_fotos(productos))
     if not productos:
         sys.exit("ERROR: la planilla no tiene productos. No se publica nada para no dejar la página vacía.")
 
